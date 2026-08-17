@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Indian Income Tax Regime Comparator (Old vs. New)</title>
+  <title>Indian Income Tax Regime Calculator (Old vs. New)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -237,7 +237,7 @@
         
         <div class="form-group">
           <label for="gross-income">Gross Annual Salary / Income (₹)</label>
-          <input type="number" id="gross-income" value="1200000" step="5000" min="0" />
+          <input type="number" id="gross-income" value="1300000" step="10000" min="0" />
         </div>
 
         <div class="form-group">
@@ -246,8 +246,8 @@
         </div>
 
         <div class="form-group">
-          <label for="std-deduction">Standard Deduction (₹)</label>
-          <input type="number" id="std-deduction" value="75000" readonly style="opacity: 0.7;" />
+          <label for="std-deduction">Standard Deduction (₹75k New / ₹50k Old)</label>
+          <input type="text" id="std-deduction" value="Auto-applied based on regime" readonly style="opacity: 0.7;" />
         </div>
 
         <div class="collapsible-title">
@@ -354,55 +354,55 @@
     const sec80ccdInput = document.getElementById("sec-80ccd");
 
     function calculateNewRegimeTax(taxableIncome) {
-      if (taxableIncome <= 300000) return 0;
+      if (taxableIncome <= 400000) return 0;
 
       let tax = 0;
-      const slabs = [
-        { limit: 300000, rate: 0.00 },
-        { limit: 400000, rate: 0.05 }, // 3L to 7L
-        { limit: 300000, rate: 0.10 }, // 7L to 10L
-        { limit: 200000, rate: 0.15 }, // 10L to 12L
-        { limit: 300000, rate: 0.20 }, // 12L to 15L
-        { limit: Infinity, rate: 0.30 } // Above 15L
-      ];
+      let incomeLeft = taxableIncome - 400000;
 
-      let incomeLeft = taxableIncome;
-      
-      // Slab 1: Up to 3,00,000 (0%)
-      incomeLeft -= 300000;
-
-      // Slab 2: 3,00,001 - 7,00,000 (5%)
+      // Slab 1: ₹4,00,001 to ₹8,00,000 (5%)
       if (incomeLeft > 0) {
-        const taxableInSlab = Math.min(incomeLeft, 400000);
-        tax += taxableInSlab * 0.05;
-        incomeLeft -= taxableInSlab;
+        const chunk = Math.min(incomeLeft, 400000);
+        tax += chunk * 0.05;
+        incomeLeft -= chunk;
       }
-      // Slab 3: 7,00,001 - 10,00,000 (10%)
+      // Slab 2: ₹8,00,001 to ₹12,00,000 (10%)
       if (incomeLeft > 0) {
-        const taxableInSlab = Math.min(incomeLeft, 300000);
-        tax += taxableInSlab * 0.10;
-        incomeLeft -= taxableInSlab;
+        const chunk = Math.min(incomeLeft, 400000);
+        tax += chunk * 0.10;
+        incomeLeft -= chunk;
       }
-      // Slab 4: 10,00,001 - 12,00,000 (15%)
+      // Slab 3: ₹12,00,001 to ₹16,00,000 (15%)
       if (incomeLeft > 0) {
-        const taxableInSlab = Math.min(incomeLeft, 200000);
-        tax += taxableInSlab * 0.15;
-        incomeLeft -= taxableInSlab;
+        const chunk = Math.min(incomeLeft, 400000);
+        tax += chunk * 0.15;
+        incomeLeft -= chunk;
       }
-      // Slab 5: 12,00,001 - 15,00,000 (20%)
+      // Slab 4: ₹16,00,001 to ₹20,00,000 (20%)
       if (incomeLeft > 0) {
-        const taxableInSlab = Math.min(incomeLeft, 300000);
-        tax += taxableInSlab * 0.20;
-        incomeLeft -= taxableInSlab;
+        const chunk = Math.min(incomeLeft, 400000);
+        tax += chunk * 0.20;
+        incomeLeft -= chunk;
       }
-      // Slab 6: Above 15,00,000 (30%)
+      // Slab 5: ₹20,00,001 to ₹24,00,000 (25%)
+      if (incomeLeft > 0) {
+        const chunk = Math.min(incomeLeft, 400000);
+        tax += chunk * 0.25;
+        incomeLeft -= chunk;
+      }
+      // Slab 6: Above ₹24,00,000 (30%)
       if (incomeLeft > 0) {
         tax += incomeLeft * 0.30;
       }
 
-      // Section 87A Rebate: Full rebate if taxable income <= 7,00,000
-      if (taxableIncome <= 700000) {
-        tax = 0;
+      // Section 87A Full Rebate (Zero tax up to ₹12 Lakh taxable income)
+      if (taxableIncome <= 1200000) {
+        return 0;
+      }
+
+      // Section 87A Marginal Relief for income slightly above ₹12 Lakh
+      const excessIncome = taxableIncome - 1200000;
+      if (tax > excessIncome) {
+        tax = excessIncome;
       }
 
       return tax;
@@ -448,9 +448,11 @@
       const other = parseFloat(otherInput.value) || 0;
       const totalGross = gross + other;
 
-      // Deductions
+      // Standard Deductions
       const stdDeductionNew = 75000;
       const stdDeductionOld = 50000;
+
+      // Chapter VI-A Deductions
       const sec80c = Math.min(parseFloat(sec80cInput.value) || 0, 150000);
       const sec80d = parseFloat(sec80dInput.value) || 0;
       const hra = parseFloat(hraInput.value) || 0;
@@ -466,14 +468,14 @@
       const baseTaxNew = calculateNewRegimeTax(taxableNew);
       const baseTaxOld = calculateOldRegimeTax(taxableOld);
 
-      // Cess (4%)
+      // 4% Health and Education Cess
       const cessNew = baseTaxNew * 0.04;
       const cessOld = baseTaxOld * 0.04;
 
       const totalTaxNew = baseTaxNew + cessNew;
       const totalTaxOld = baseTaxOld + cessOld;
 
-      // Update UI
+      // Render Outputs
       document.getElementById("new-tax").textContent = formatINR(totalTaxNew);
       document.getElementById("new-taxable").textContent = formatINR(taxableNew);
       document.getElementById("new-cess").textContent = formatINR(cessNew);
@@ -497,14 +499,14 @@
 
       if (totalTaxNew < totalTaxOld) {
         const diff = totalTaxOld - totalTaxNew;
-        recDiv.innerHTML = `<strong>New Tax Regime</strong> is more beneficial for you. You save <strong>${formatINR(diff)}</strong>.`;
+        recDiv.innerHTML = `<strong>New Tax Regime</strong> is more beneficial. You save <strong>${formatINR(diff)}</strong>.`;
         newBox.classList.add("winner");
         oldBox.classList.remove("winner");
         newBadge.style.display = "block";
         oldBadge.style.display = "none";
       } else if (totalTaxOld < totalTaxNew) {
         const diff = totalTaxNew - totalTaxOld;
-        recDiv.innerHTML = `<strong>Old Tax Regime</strong> is more beneficial for you. You save <strong>${formatINR(diff)}</strong>.`;
+        recDiv.innerHTML = `<strong>Old Tax Regime</strong> is more beneficial. You save <strong>${formatINR(diff)}</strong>.`;
         oldBox.classList.add("winner");
         newBox.classList.remove("winner");
         oldBadge.style.display = "block";
