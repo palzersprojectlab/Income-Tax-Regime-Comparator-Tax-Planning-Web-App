@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Indian Income Tax Regime Calculator (Old vs. New)</title>
+  <title>Multi-Entity Income Tax & Compliance Calculator</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -12,6 +12,7 @@
       --accent: #38bdf8;
       --green: #22c55e;
       --amber: #f59e0b;
+      --red: #ef4444;
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --border: #334155;
@@ -34,7 +35,7 @@
 
     .container {
       width: 100%;
-      max-width: 960px;
+      max-width: 1060px;
     }
 
     header {
@@ -45,7 +46,6 @@
     h1 {
       font-size: 1.8rem;
       font-weight: 700;
-      color: var(--text);
     }
 
     header p {
@@ -56,11 +56,11 @@
 
     .grid-layout {
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
+      grid-template-columns: 1.1fr 1.2fr;
       gap: 24px;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 860px) {
       .grid-layout {
         grid-template-columns: 1fr;
       }
@@ -89,9 +89,15 @@
       margin-bottom: 14px;
     }
 
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
     label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-muted);
@@ -105,7 +111,7 @@
       border-radius: 8px;
       padding: 10px 12px;
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       outline: none;
       transition: border-color 0.2s;
     }
@@ -114,22 +120,21 @@
       border-color: var(--accent);
     }
 
-    .collapsible-title {
-      cursor: pointer;
-      color: var(--accent);
-      font-size: 0.85rem;
+    .section-badge {
+      font-size: 0.8rem;
       font-weight: 600;
-      margin: 14px 0 10px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      color: var(--accent);
+      margin: 16px 0 10px 0;
+      display: block;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 4px;
     }
 
-    .old-regime-deductions {
+    .box-container {
       background: rgba(15, 23, 42, 0.6);
-      padding: 12px;
+      padding: 14px;
       border-radius: 8px;
-      border: 1px dashed var(--border);
+      border: 1px solid var(--border);
       margin-bottom: 14px;
     }
 
@@ -169,11 +174,11 @@
     .regime-box h3 {
       font-size: 0.95rem;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .regime-tax-val {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 700;
       color: var(--text);
     }
@@ -200,10 +205,13 @@
       text-align: center;
     }
 
+    .refund-badge { color: var(--green); font-weight: 700; }
+    .payable-badge { color: var(--amber); font-weight: 700; }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       margin-top: 12px;
     }
 
@@ -213,269 +221,351 @@
       border-bottom: 1px solid var(--border);
     }
 
-    th {
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    td:last-child, th:last-child {
-      text-align: right;
-    }
+    th { color: var(--text-muted); font-weight: 600; }
+    td:last-child, th:last-child { text-align: right; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Income Tax Regime Calculator</h1>
-      <p>Compare Old vs. New Tax Regimes (Salaried & Individual Taxpayers)</p>
+      <h1>Tax & Compliance Engine</h1>
+      <p>Supports Salaried (Pvt/Govt), HUF, Self-Employed & Partnership Firms / LLPs</p>
     </header>
 
     <div class="grid-layout">
       <!-- Input Panel -->
       <div class="card">
-        <div class="card-title">Income & Investments</div>
+        <div class="card-title">Entity & Income Configuration</div>
         
-        <div class="form-group">
-          <label for="gross-income">Gross Annual Salary / Income (₹)</label>
-          <input type="number" id="gross-income" value="1300000" step="10000" min="0" />
-        </div>
-
-        <div class="form-group">
-          <label for="other-income">Other Income (Interest, etc.) (₹)</label>
-          <input type="number" id="other-income" value="0" step="5000" min="0" />
-        </div>
-
-        <div class="form-group">
-          <label for="std-deduction">Standard Deduction (₹75k New / ₹50k Old)</label>
-          <input type="text" id="std-deduction" value="Auto-applied based on regime" readonly style="opacity: 0.7;" />
-        </div>
-
-        <div class="collapsible-title">
-          <span>Old Regime Deductions (Chapter VI-A)</span>
-        </div>
-
-        <div class="old-regime-deductions">
+        <div class="form-row">
           <div class="form-group">
-            <label for="sec-80c">Section 80C (EPF, PPF, ELSS, LIC) [Max 1.5L]</label>
-            <input type="number" id="sec-80c" value="150000" max="150000" step="5000" min="0" />
+            <label for="assessee-type">Taxpayer Category</label>
+            <select id="assessee-type">
+              <option value="salaried-pvt" selected>Salaried (Private)</option>
+              <option value="salaried-govt">Salaried (Government)</option>
+              <option value="self-employed">HUF / Self-Employed / Pro</option>
+              <option value="firm">Partnership Firm / LLP</option>
+            </select>
           </div>
-          <div class="form-group">
-            <label for="sec-80d">Section 80D (Health Insurance)</label>
-            <input type="number" id="sec-80d" value="25000" step="1000" min="0" />
+          <div class="form-group" id="age-group">
+            <label for="age-category">Age Status</label>
+            <select id="age-category">
+              <option value="normal" selected>Below 60 Years</option>
+              <option value="senior">Senior (60–79 Yrs)</option>
+              <option value="super-senior">Super Senior (80+ Yrs)</option>
+            </select>
           </div>
+        </div>
+
+        <!-- Dynamic Primary Input -->
+        <div class="form-row">
           <div class="form-group">
-            <label for="hra-deduction">HRA / Home Loan Interest (Sec 24b)</label>
-            <input type="number" id="hra-deduction" value="50000" step="5000" min="0" />
+            <label id="lbl-primary-income" for="primary-income">Gross Salary (₹)</label>
+            <input type="number" id="primary-income" value="1350000" step="10000" min="0" />
           </div>
-          <div class="form-group">
-            <label for="sec-80ccd">NPS (Section 80CCD 1B) [Max 50k]</label>
-            <input type="number" id="sec-80ccd" value="0" max="50000" step="5000" min="0" />
+          <div class="form-group" id="other-income-group">
+            <label for="other-income">Other Income (₹)</label>
+            <input type="number" id="other-income" value="0" step="5000" min="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tds-paid">TDS / Advance Tax Paid (₹)</label>
+          <input type="number" id="tds-paid" value="0" step="5000" min="0" />
+        </div>
+
+        <!-- Partnership Specific Inputs -->
+        <div id="firm-inputs" style="display: none;">
+          <span class="section-badge">Section 40(b) Partner Remuneration</span>
+          <div class="box-container">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="firm-remun">Partner Remuneration Paid (₹)</label>
+                <input type="number" id="firm-remun" value="400000" step="10000" min="0" />
+              </div>
+              <div class="form-group">
+                <label for="firm-interest">Interest on Capital Paid (₹)</label>
+                <input type="number" id="firm-interest" value="50000" step="5000" min="0" />
+              </div>
+            </div>
+            <p style="font-size: 0.72rem; color: var(--text-muted);">Note: Max interest allowable is 12% p.a. Remuneration capped at higher of ₹3L or 90% of first ₹6L profit + 60% balance.</p>
+          </div>
+        </div>
+
+        <!-- Individual / HUF Inputs -->
+        <div id="individual-inputs">
+          <div id="both-deductions-box">
+            <span class="section-badge">Deduction in Both Regimes</span>
+            <div class="form-group">
+              <label for="sec-80ccd2">Employer's NPS (Sec 80CCD(2)) (₹)</label>
+              <input type="number" id="sec-80ccd2" value="0" step="5000" min="0" />
+            </div>
+          </div>
+
+          <span class="section-badge">Old Regime Deductions (Chapter VI-A)</span>
+          <div class="box-container">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="sec-80c">80C (EPF/PPF/ELSS) [Max 1.5L]</label>
+                <input type="number" id="sec-80c" value="150000" max="150000" step="5000" min="0" />
+              </div>
+              <div class="form-group">
+                <label for="sec-80d">80D (Health Ins.)</label>
+                <input type="number" id="sec-80d" value="25000" step="1000" min="0" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="hra-deduction">HRA / Home Loan Sec 24(b)</label>
+                <input type="number" id="hra-deduction" value="50000" step="5000" min="0" />
+              </div>
+              <div class="form-group">
+                <label for="sec-80ccd1b">Self NPS (80CCD 1B) [Max 50k]</label>
+                <input type="number" id="sec-80ccd1b" value="0" max="50000" step="5000" min="0" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="sec-80e">80E (Edu. Loan Int.)</label>
+                <input type="number" id="sec-80e" value="0" step="5000" min="0" />
+              </div>
+              <div class="form-group">
+                <label for="sec-80tta">80TTA/TTB (Savings Int.)</label>
+                <input type="number" id="sec-80tta" value="0" step="1000" min="0" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Output Panel -->
       <div class="card">
-        <div class="card-title">Tax Liability Breakdown</div>
+        <div class="card-title">Tax Computation Output</div>
 
         <div id="recommendation" class="recommendation-banner">
-          Calculating best regime...
+          Calculating tax liability...
         </div>
 
-        <div class="comparison-grid">
-          <!-- New Regime Box -->
+        <!-- Dual Regime Display for Individuals/HUFs -->
+        <div class="comparison-grid" id="individual-output-grid">
           <div class="regime-box" id="new-box">
             <span class="winner-badge" id="new-badge" style="display:none;">Optimal</span>
             <h3>New Regime</h3>
             <div class="regime-tax-val" id="new-tax">₹0</div>
-            <div class="stat-row">
-              <span>Taxable Income:</span>
-              <span id="new-taxable">₹0</span>
-            </div>
-            <div class="stat-row">
-              <span>Cess (4%):</span>
-              <span id="new-cess">₹0</span>
-            </div>
+            <div class="stat-row"><span>Taxable Income:</span><span id="new-taxable">₹0</span></div>
+            <div class="stat-row"><span>Cess (4%):</span><span id="new-cess">₹0</span></div>
+            <div class="stat-row"><span>Net Balance:</span><span id="new-net-status">₹0</span></div>
           </div>
 
-          <!-- Old Regime Box -->
           <div class="regime-box" id="old-box">
             <span class="winner-badge" id="old-badge" style="display:none;">Optimal</span>
             <h3>Old Regime</h3>
             <div class="regime-tax-val" id="old-tax">₹0</div>
-            <div class="stat-row">
-              <span>Taxable Income:</span>
-              <span id="old-taxable">₹0</span>
-            </div>
-            <div class="stat-row">
-              <span>Cess (4%):</span>
-              <span id="old-cess">₹0</span>
-            </div>
+            <div class="stat-row"><span>Taxable Income:</span><span id="old-taxable">₹0</span></div>
+            <div class="stat-row"><span>Cess (4%):</span><span id="old-cess">₹0</span></div>
+            <div class="stat-row"><span>Net Balance:</span><span id="old-net-status">₹0</span></div>
           </div>
         </div>
 
-        <div class="card-title" style="font-size: 0.95rem; margin-top: 10px;">Summary Comparison</div>
-        <table>
-          <thead>
-            <tr>
-              <th>Particulars</th>
-              <th>New Regime</th>
-              <th>Old Regime</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Gross Total Income</td>
-              <td id="table-gross-new">₹0</td>
-              <td id="table-gross-old">₹0</td>
-            </tr>
-            <tr>
-              <td>Total Deductions & Exemptions</td>
-              <td id="table-ded-new">₹75,000</td>
-              <td id="table-ded-old">₹0</td>
-            </tr>
-            <tr>
-              <td>Total Tax Payable</td>
-              <td id="table-final-new" style="font-weight:700;">₹0</td>
-              <td id="table-final-old" style="font-weight:700;">₹0</td>
-            </tr>
-          </tbody>
+        <!-- Single Box Display for Firms -->
+        <div class="regime-box" id="firm-output-box" style="display: none; margin-bottom: 20px;">
+          <h3>Partnership Tax Liability (Flat 30%)</h3>
+          <div class="regime-tax-val" id="firm-total-tax">₹0</div>
+          <div class="stat-row"><span>Net Taxable Income:</span><span id="firm-taxable">₹0</span></div>
+          <div class="stat-row"><span>Allowable Remuneration u/s 40(b):</span><span id="firm-allowable-remun">₹0</span></div>
+          <div class="stat-row"><span>Surcharge + Cess (4%):</span><span id="firm-cess">₹0</span></div>
+          <div class="stat-row"><span>Net Payable / (Refund):</span><span id="firm-net-status">₹0</span></div>
+        </div>
+
+        <div class="card-title" style="font-size: 0.9rem; margin-top: 6px;">Breakdown Table</div>
+        <table id="details-table">
+          <!-- Populated by JavaScript -->
         </table>
       </div>
     </div>
   </div>
 
   <script>
-    const grossInput = document.getElementById("gross-income");
+    const assesseeSelect = document.getElementById("assessee-type");
+    const ageSelect = document.getElementById("age-category");
+    const ageGroupDiv = document.getElementById("age-group");
+    const primaryInput = document.getElementById("primary-income");
     const otherInput = document.getElementById("other-income");
+    const otherIncomeGroup = document.getElementById("other-income-group");
+    const tdsInput = document.getElementById("tds-paid");
+
+    const firmInputs = document.getElementById("firm-inputs");
+    const individualInputs = document.getElementById("individual-inputs");
+    const firmRemunInput = document.getElementById("firm-remun");
+    const firmInterestInput = document.getElementById("firm-interest");
+
+    const sec80ccd2Input = document.getElementById("sec-80ccd2");
     const sec80cInput = document.getElementById("sec-80c");
     const sec80dInput = document.getElementById("sec-80d");
     const hraInput = document.getElementById("hra-deduction");
-    const sec80ccdInput = document.getElementById("sec-80ccd");
+    const sec80ccd1bInput = document.getElementById("sec-80ccd1b");
+    const sec80eInput = document.getElementById("sec-80e");
+    const sec80ttaInput = document.getElementById("sec-80tta");
+
+    const individualGrid = document.getElementById("individual-output-grid");
+    const firmBox = document.getElementById("firm-output-box");
+    const recDiv = document.getElementById("recommendation");
+
+    function formatINR(val) {
+      return "₹" + Math.round(Math.abs(val)).toLocaleString("en-IN");
+    }
 
     function calculateNewRegimeTax(taxableIncome) {
       if (taxableIncome <= 400000) return 0;
-
       let tax = 0;
-      let incomeLeft = taxableIncome - 400000;
+      let left = taxableIncome - 400000;
 
-      // Slab 1: ₹4,00,001 to ₹8,00,000 (5%)
-      if (incomeLeft > 0) {
-        const chunk = Math.min(incomeLeft, 400000);
-        tax += chunk * 0.05;
-        incomeLeft -= chunk;
-      }
-      // Slab 2: ₹8,00,001 to ₹12,00,000 (10%)
-      if (incomeLeft > 0) {
-        const chunk = Math.min(incomeLeft, 400000);
-        tax += chunk * 0.10;
-        incomeLeft -= chunk;
-      }
-      // Slab 3: ₹12,00,001 to ₹16,00,000 (15%)
-      if (incomeLeft > 0) {
-        const chunk = Math.min(incomeLeft, 400000);
-        tax += chunk * 0.15;
-        incomeLeft -= chunk;
-      }
-      // Slab 4: ₹16,00,001 to ₹20,00,000 (20%)
-      if (incomeLeft > 0) {
-        const chunk = Math.min(incomeLeft, 400000);
-        tax += chunk * 0.20;
-        incomeLeft -= chunk;
-      }
-      // Slab 5: ₹20,00,001 to ₹24,00,000 (25%)
-      if (incomeLeft > 0) {
-        const chunk = Math.min(incomeLeft, 400000);
-        tax += chunk * 0.25;
-        incomeLeft -= chunk;
-      }
-      // Slab 6: Above ₹24,00,000 (30%)
-      if (incomeLeft > 0) {
-        tax += incomeLeft * 0.30;
-      }
+      if (left > 0) { const c = Math.min(left, 400000); tax += c * 0.05; left -= c; }
+      if (left > 0) { const c = Math.min(left, 400000); tax += c * 0.10; left -= c; }
+      if (left > 0) { const c = Math.min(left, 400000); tax += c * 0.15; left -= c; }
+      if (left > 0) { const c = Math.min(left, 400000); tax += c * 0.20; left -= c; }
+      if (left > 0) { const c = Math.min(left, 400000); tax += c * 0.25; left -= c; }
+      if (left > 0) { tax += left * 0.30; }
 
-      // Section 87A Full Rebate (Zero tax up to ₹12 Lakh taxable income)
-      if (taxableIncome <= 1200000) {
-        return 0;
-      }
-
-      // Section 87A Marginal Relief for income slightly above ₹12 Lakh
-      const excessIncome = taxableIncome - 1200000;
-      if (tax > excessIncome) {
-        tax = excessIncome;
-      }
-
+      if (taxableIncome <= 1200000) return 0;
+      const excess = taxableIncome - 1200000;
+      if (tax > excess) tax = excess;
       return tax;
     }
 
-    function calculateOldRegimeTax(taxableIncome) {
-      if (taxableIncome <= 250000) return 0;
+    function calculateOldRegimeTax(taxableIncome, ageCategory) {
+      let exemptionLimit = 250000;
+      if (ageCategory === "senior") exemptionLimit = 300000;
+      if (ageCategory === "super-senior") exemptionLimit = 500000;
 
+      if (taxableIncome <= exemptionLimit) return 0;
       let tax = 0;
-      let incomeLeft = taxableIncome - 250000;
+      let left = taxableIncome - exemptionLimit;
 
-      // Slab: 2,50,001 - 5,00,000 (5%)
-      if (incomeLeft > 0) {
-        const taxableInSlab = Math.min(incomeLeft, 250000);
-        tax += taxableInSlab * 0.05;
-        incomeLeft -= taxableInSlab;
-      }
-      // Slab: 5,00,001 - 10,00,000 (20%)
-      if (incomeLeft > 0) {
-        const taxableInSlab = Math.min(incomeLeft, 500000);
-        tax += taxableInSlab * 0.20;
-        incomeLeft -= taxableInSlab;
-      }
-      // Slab: Above 10,00,000 (30%)
-      if (incomeLeft > 0) {
-        tax += incomeLeft * 0.30;
+      if (ageCategory === "super-senior") {
+        if (left > 0) { const c = Math.min(left, 500000); tax += c * 0.20; left -= c; }
+        if (left > 0) { tax += left * 0.30; }
+      } else if (ageCategory === "senior") {
+        if (left > 0) { const c = Math.min(left, 200000); tax += c * 0.05; left -= c; }
+        if (left > 0) { const c = Math.min(left, 500000); tax += c * 0.20; left -= c; }
+        if (left > 0) { tax += left * 0.30; }
+      } else {
+        if (left > 0) { const c = Math.min(left, 250000); tax += c * 0.05; left -= c; }
+        if (left > 0) { const c = Math.min(left, 500000); tax += c * 0.20; left -= c; }
+        if (left > 0) { tax += left * 0.30; }
       }
 
-      // Section 87A Rebate: Full rebate if taxable income <= 5,00,000
-      if (taxableIncome <= 500000) {
-        tax = 0;
-      }
-
+      if (ageCategory !== "super-senior" && taxableIncome <= 500000) return 0;
       return tax;
-    }
-
-    function formatINR(val) {
-      return "₹" + Math.round(val).toLocaleString("en-IN");
     }
 
     function recalculate() {
-      const gross = parseFloat(grossInput.value) || 0;
+      const type = assesseeSelect.value;
+      const tds = parseFloat(tdsInput.value) || 0;
+
+      if (type === "firm") {
+        // Partnership Firm Calculation
+        ageGroupDiv.style.display = "none";
+        firmInputs.style.display = "block";
+        individualInputs.style.display = "none";
+        individualGrid.style.display = "none";
+        firmBox.style.display = "block";
+        document.getElementById("lbl-primary-income").textContent = "Book Profit Before Remuneration (₹)";
+
+        const bookProfit = parseFloat(primaryInput.value) || 0;
+        const remunPaid = parseFloat(firmRemunInput.value) || 0;
+
+        // Section 40(b) calculation: On first 6L: max(3L, 90%), on balance: 60%
+        let maxRemun = 0;
+        if (bookProfit <= 0) {
+          maxRemun = 300000;
+        } else {
+          const firstChunk = Math.min(bookProfit, 600000);
+          maxRemun = Math.max(300000, firstChunk * 0.90);
+          const balance = bookProfit - firstChunk;
+          if (balance > 0) maxRemun += balance * 0.60;
+        }
+
+        const allowableRemun = Math.min(remunPaid, maxRemun);
+        const taxableIncome = Math.max(0, bookProfit - allowableRemun);
+
+        const baseTax = taxableIncome * 0.30;
+        const surcharge = taxableIncome > 10000000 ? baseTax * 0.12 : 0;
+        const cess = (baseTax + surcharge) * 0.04;
+        const totalTax = baseTax + surcharge + cess;
+        const netPayable = totalTax - tds;
+
+        recDiv.innerHTML = `Partnership firms & LLPs are taxed at a <strong>flat rate of 30%</strong> (+ 4% Cess).`;
+        document.getElementById("firm-total-tax").textContent = formatINR(totalTax);
+        document.getElementById("firm-taxable").textContent = formatINR(taxableIncome);
+        document.getElementById("firm-allowable-remun").textContent = formatINR(allowableRemun);
+        document.getElementById("firm-cess").textContent = formatINR(surcharge + cess);
+
+        const firmStatusEl = document.getElementById("firm-net-status");
+        firmStatusEl.innerHTML = netPayable < 0 
+          ? `<span class="refund-badge">Refund: ${formatINR(netPayable)}</span>`
+          : `<span class="payable-badge">Payable: ${formatINR(netPayable)}</span>`;
+
+        document.getElementById("details-table").innerHTML = `
+          <thead><tr><th>Item</th><th>Amount</th></tr></thead>
+          <tbody>
+            <tr><td>Book Profit</td><td>${formatINR(bookProfit)}</td></tr>
+            <tr><td>Less: Section 40(b) Remuneration Allowed</td><td>${formatINR(allowableRemun)}</td></tr>
+            <tr><td>Net Taxable Income</td><td>${formatINR(taxableIncome)}</td></tr>
+            <tr><td>Basic Tax @ 30%</td><td>${formatINR(baseTax)}</td></tr>
+            <tr><td>Health & Education Cess (4%)</td><td>${formatINR(cess)}</td></tr>
+            <tr style="font-weight:700;"><td>Net Balance Payable / (Refund)</td><td>${(netPayable < 0 ? "-" : "") + formatINR(netPayable)}</td></tr>
+          </tbody>`;
+        return;
+      }
+
+      // Individual / HUF Calculation
+      ageGroupDiv.style.display = "block";
+      firmInputs.style.display = "none";
+      individualInputs.style.display = "block";
+      individualGrid.style.display = "grid";
+      firmBox.style.display = "none";
+
+      const isSalaried = type === "salaried-pvt" || type === "salaried-govt";
+      document.getElementById("lbl-primary-income").textContent = isSalaried ? "Gross Salary (₹)" : "Gross Business / Prof. Receipts (₹)";
+
+      const gross = parseFloat(primaryInput.value) || 0;
       const other = parseFloat(otherInput.value) || 0;
       const totalGross = gross + other;
+      const ageCategory = ageSelect.value;
 
-      // Standard Deductions
-      const stdDeductionNew = 75000;
-      const stdDeductionOld = 50000;
+      const stdDeductionNew = isSalaried ? 75000 : 0;
+      const stdDeductionOld = isSalaried ? 50000 : 0;
 
-      // Chapter VI-A Deductions
+      const sec80ccd2 = parseFloat(sec80ccd2Input.value) || 0;
       const sec80c = Math.min(parseFloat(sec80cInput.value) || 0, 150000);
       const sec80d = parseFloat(sec80dInput.value) || 0;
       const hra = parseFloat(hraInput.value) || 0;
-      const sec80ccd = Math.min(parseFloat(sec80ccdInput.value) || 0, 50000);
+      const sec80ccd1b = Math.min(parseFloat(sec80ccd1bInput.value) || 0, 50000);
+      const sec80e = parseFloat(sec80eInput.value) || 0;
+      const ttaMax = ageCategory === "senior" || ageCategory === "super-senior" ? 50000 : 10000;
+      const sec80tta = Math.min(parseFloat(sec80ttaInput.value) || 0, ttaMax);
 
-      const totalOldDeductions = stdDeductionOld + sec80c + sec80d + hra + sec80ccd;
+      const totalDedNew = stdDeductionNew + sec80ccd2;
+      const totalDedOld = stdDeductionOld + sec80ccd2 + sec80c + sec80d + hra + sec80ccd1b + sec80e + sec80tta;
 
-      // Taxable Incomes
-      const taxableNew = Math.max(0, totalGross - stdDeductionNew);
-      const taxableOld = Math.max(0, totalGross - totalOldDeductions);
+      const taxableNew = Math.max(0, totalGross - totalDedNew);
+      const taxableOld = Math.max(0, totalGross - totalDedOld);
 
-      // Base Taxes
       const baseTaxNew = calculateNewRegimeTax(taxableNew);
-      const baseTaxOld = calculateOldRegimeTax(taxableOld);
+      const baseTaxOld = calculateOldRegimeTax(taxableOld, ageCategory);
 
-      // 4% Health and Education Cess
       const cessNew = baseTaxNew * 0.04;
       const cessOld = baseTaxOld * 0.04;
 
       const totalTaxNew = baseTaxNew + cessNew;
       const totalTaxOld = baseTaxOld + cessOld;
 
-      // Render Outputs
+      const netPayableNew = totalTaxNew - tds;
+      const netPayableOld = totalTaxOld - tds;
+
       document.getElementById("new-tax").textContent = formatINR(totalTaxNew);
       document.getElementById("new-taxable").textContent = formatINR(taxableNew);
       document.getElementById("new-cess").textContent = formatINR(cessNew);
@@ -484,14 +574,16 @@
       document.getElementById("old-taxable").textContent = formatINR(taxableOld);
       document.getElementById("old-cess").textContent = formatINR(cessOld);
 
-      document.getElementById("table-gross-new").textContent = formatINR(totalGross);
-      document.getElementById("table-gross-old").textContent = formatINR(totalGross);
-      document.getElementById("table-ded-new").textContent = formatINR(stdDeductionNew);
-      document.getElementById("table-ded-old").textContent = formatINR(totalOldDeductions);
-      document.getElementById("table-final-new").textContent = formatINR(totalTaxNew);
-      document.getElementById("table-final-old").textContent = formatINR(totalTaxOld);
+      const newStatusEl = document.getElementById("new-net-status");
+      newStatusEl.innerHTML = netPayableNew < 0 
+        ? `<span class="refund-badge">Refund: ${formatINR(netPayableNew)}</span>`
+        : `<span class="payable-badge">Payable: ${formatINR(netPayableNew)}</span>`;
 
-      const recDiv = document.getElementById("recommendation");
+      const oldStatusEl = document.getElementById("old-net-status");
+      oldStatusEl.innerHTML = netPayableOld < 0 
+        ? `<span class="refund-badge">Refund: ${formatINR(netPayableOld)}</span>`
+        : `<span class="payable-badge">Payable: ${formatINR(netPayableOld)}</span>`;
+
       const newBox = document.getElementById("new-box");
       const oldBox = document.getElementById("old-box");
       const newBadge = document.getElementById("new-badge");
@@ -499,29 +591,35 @@
 
       if (totalTaxNew < totalTaxOld) {
         const diff = totalTaxOld - totalTaxNew;
-        recDiv.innerHTML = `<strong>New Tax Regime</strong> is more beneficial. You save <strong>${formatINR(diff)}</strong>.`;
-        newBox.classList.add("winner");
-        oldBox.classList.remove("winner");
-        newBadge.style.display = "block";
-        oldBadge.style.display = "none";
+        recDiv.innerHTML = `<strong>New Tax Regime</strong> is optimal. You save <strong>${formatINR(diff)}</strong>.`;
+        newBox.classList.add("winner"); oldBox.classList.remove("winner");
+        newBadge.style.display = "block"; oldBadge.style.display = "none";
       } else if (totalTaxOld < totalTaxNew) {
         const diff = totalTaxNew - totalTaxOld;
-        recDiv.innerHTML = `<strong>Old Tax Regime</strong> is more beneficial. You save <strong>${formatINR(diff)}</strong>.`;
-        oldBox.classList.add("winner");
-        newBox.classList.remove("winner");
-        oldBadge.style.display = "block";
-        newBadge.style.display = "none";
+        recDiv.innerHTML = `<strong>Old Tax Regime</strong> is optimal. You save <strong>${formatINR(diff)}</strong>.`;
+        oldBox.classList.add("winner"); newBox.classList.remove("winner");
+        oldBadge.style.display = "block"; newBadge.style.display = "none";
       } else {
-        recDiv.innerHTML = `Both regimes result in the exact same tax liability of <strong>${formatINR(totalTaxNew)}</strong>.`;
-        newBox.classList.remove("winner");
-        oldBox.classList.remove("winner");
-        newBadge.style.display = "none";
-        oldBadge.style.display = "none";
+        recDiv.innerHTML = `Both regimes yield an identical tax liability of <strong>${formatINR(totalTaxNew)}</strong>.`;
+        newBox.classList.remove("winner"); oldBox.classList.remove("winner");
+        newBadge.style.display = "none"; oldBadge.style.display = "none";
       }
+
+      document.getElementById("details-table").innerHTML = `
+        <thead><tr><th>Particulars</th><th>New Regime</th><th>Old Regime</th></tr></thead>
+        <tbody>
+          <tr><td>Gross Income</td><td>${formatINR(totalGross)}</td><td>${formatINR(totalGross)}</td></tr>
+          <tr><td>Standard Deduction</td><td>${formatINR(stdDeductionNew)}</td><td>${formatINR(stdDeductionOld)}</td></tr>
+          <tr><td>Total Deductions</td><td>${formatINR(totalDedNew)}</td><td>${formatINR(totalDedOld)}</td></tr>
+          <tr><td>Taxable Income</td><td>${formatINR(taxableNew)}</td><td>${formatINR(taxableOld)}</td></tr>
+          <tr><td>Total Tax Payable</td><td>${formatINR(totalTaxNew)}</td><td>${formatINR(totalTaxOld)}</td></tr>
+          <tr style="font-weight:700;"><td>Net Balance / (Refund)</td><td>${(netPayableNew < 0 ? "-" : "") + formatINR(netPayableNew)}</td><td>${(netPayableOld < 0 ? "-" : "") + formatINR(netPayableOld)}</td></tr>
+        </tbody>`;
     }
 
-    [grossInput, otherInput, sec80cInput, sec80dInput, hraInput, sec80ccdInput].forEach(el => {
+    [assesseeSelect, ageSelect, primaryInput, otherInput, tdsInput, firmRemunInput, firmInterestInput, sec80ccd2Input, sec80cInput, sec80dInput, hraInput, sec80ccd1bInput, sec80eInput, sec80ttaInput].forEach(el => {
       el.addEventListener("input", recalculate);
+      el.addEventListener("change", recalculate);
     });
 
     recalculate();
