@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian Income Tax Regime Comparator (Old vs. New)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-inner: #0f172a;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 30px 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.4);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .collapsible-title {
+      cursor: pointer;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin: 14px 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .old-regime-deductions {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      margin-bottom: 14px;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .regime-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      position: relative;
+    }
+
+    .regime-box.winner {
+      border-color: var(--green);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.2);
+    }
+
+    .winner-badge {
+      position: absolute;
+      top: -10px;
+      right: 12px;
+      background: var(--green);
+      color: #0f172a;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .regime-box h3 {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .regime-tax-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .recommendation-banner {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid var(--green);
+      color: #86efac;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 12px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    td:last-child, th:last-child {
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Income Tax Regime Calculator</h1>
+      <p>Compare Old vs. New Tax Regimes (Salaried & Individual Taxpayers)</p>
+    </header>
+
+    <div class="grid-layout">
+      <!-- Input Panel -->
+      <div class="card">
+        <div class="card-title">Income & Investments</div>
+        
+        <div class="form-group">
+          <label for="gross-income">Gross Annual Salary / Income (₹)</label>
+          <input type="number" id="gross-income" value="1200000" step="5000" min="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="other-income">Other Income (Interest, etc.) (₹)</label>
+          <input type="number" id="other-income" value="0" step="5000" min="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="std-deduction">Standard Deduction (₹)</label>
+          <input type="number" id="std-deduction" value="75000" readonly style="opacity: 0.7;" />
+        </div>
+
+        <div class="collapsible-title">
+          <span>Old Regime Deductions (Chapter VI-A)</span>
+        </div>
+
+        <div class="old-regime-deductions">
+          <div class="form-group">
+            <label for="sec-80c">Section 80C (EPF, PPF, ELSS, LIC) [Max 1.5L]</label>
+            <input type="number" id="sec-80c" value="150000" max="150000" step="5000" min="0" />
+          </div>
+          <div class="form-group">
+            <label for="sec-80d">Section 80D (Health Insurance)</label>
+            <input type="number" id="sec-80d" value="25000" step="1000" min="0" />
+          </div>
+          <div class="form-group">
+            <label for="hra-deduction">HRA / Home Loan Interest (Sec 24b)</label>
+            <input type="number" id="hra-deduction" value="50000" step="5000" min="0" />
+          </div>
+          <div class="form-group">
+            <label for="sec-80ccd">NPS (Section 80CCD 1B) [Max 50k]</label>
+            <input type="number" id="sec-80ccd" value="0" max="50000" step="5000" min="0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Output Panel -->
+      <div class="card">
+        <div class="card-title">Tax Liability Breakdown</div>
+
+        <div id="recommendation" class="recommendation-banner">
+          Calculating best regime...
+        </div>
+
+        <div class="comparison-grid">
+          <!-- New Regime Box -->
+          <div class="regime-box" id="new-box">
+            <span class="winner-badge" id="new-badge" style="display:none;">Optimal</span>
+            <h3>New Regime</h3>
+            <div class="regime-tax-val" id="new-tax">₹0</div>
+            <div class="stat-row">
+              <span>Taxable Income:</span>
+              <span id="new-taxable">₹0</span>
+            </div>
+            <div class="stat-row">
+              <span>Cess (4%):</span>
+              <span id="new-cess">₹0</span>
+            </div>
+          </div>
+
+          <!-- Old Regime Box -->
+          <div class="regime-box" id="old-box">
+            <span class="winner-badge" id="old-badge" style="display:none;">Optimal</span>
+            <h3>Old Regime</h3>
+            <div class="regime-tax-val" id="old-tax">₹0</div>
+            <div class="stat-row">
+              <span>Taxable Income:</span>
+              <span id="old-taxable">₹0</span>
+            </div>
+            <div class="stat-row">
+              <span>Cess (4%):</span>
+              <span id="old-cess">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-title" style="font-size: 0.95rem; margin-top: 10px;">Summary Comparison</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Particulars</th>
+              <th>New Regime</th>
+              <th>Old Regime</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Gross Total Income</td>
+              <td id="table-gross-new">₹0</td>
+              <td id="table-gross-old">₹0</td>
+            </tr>
+            <tr>
+              <td>Total Deductions & Exemptions</td>
+              <td id="table-ded-new">₹75,000</td>
+              <td id="table-ded-old">₹0</td>
+            </tr>
+            <tr>
+              <td>Total Tax Payable</td>
+              <td id="table-final-new" style="font-weight:700;">₹0</td>
+              <td id="table-final-old" style="font-weight:700;">₹0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const grossInput = document.getElementById("gross-income");
+    const otherInput = document.getElementById("other-income");
+    const sec80cInput = document.getElementById("sec-80c");
+    const sec80dInput = document.getElementById("sec-80d");
+    const hraInput = document.getElementById("hra-deduction");
+    const sec80ccdInput = document.getElementById("sec-80ccd");
+
+    function calculateNewRegimeTax(taxableIncome) {
+      if (taxableIncome <= 300000) return 0;
+
+      let tax = 0;
+      const slabs = [
+        { limit: 300000, rate: 0.00 },
+        { limit: 400000, rate: 0.05 }, // 3L to 7L
+        { limit: 300000, rate: 0.10 }, // 7L to 10L
+        { limit: 200000, rate: 0.15 }, // 10L to 12L
+        { limit: 300000, rate: 0.20 }, // 12L to 15L
+        { limit: Infinity, rate: 0.30 } // Above 15L
+      ];
+
+      let incomeLeft = taxableIncome;
+      
+      // Slab 1: Up to 3,00,000 (0%)
+      incomeLeft -= 300000;
+
+      // Slab 2: 3,00,001 - 7,00,000 (5%)
+      if (incomeLeft > 0) {
+        const taxableInSlab = Math.min(incomeLeft, 400000);
+        tax += taxableInSlab * 0.05;
+        incomeLeft -= taxableInSlab;
+      }
+      // Slab 3: 7,00,001 - 10,00,000 (10%)
+      if (incomeLeft > 0) {
+        const taxableInSlab = Math.min(incomeLeft, 300000);
+        tax += taxableInSlab * 0.10;
+        incomeLeft -= taxableInSlab;
+      }
+      // Slab 4: 10,00,001 - 12,00,000 (15%)
+      if (incomeLeft > 0) {
+        const taxableInSlab = Math.min(incomeLeft, 200000);
+        tax += taxableInSlab * 0.15;
+        incomeLeft -= taxableInSlab;
+      }
+      // Slab 5: 12,00,001 - 15,00,000 (20%)
+      if (incomeLeft > 0) {
+        const taxableInSlab = Math.min(incomeLeft, 300000);
+        tax += taxableInSlab * 0.20;
+        incomeLeft -= taxableInSlab;
+      }
+      // Slab 6: Above 15,00,000 (30%)
+      if (incomeLeft > 0) {
+        tax += incomeLeft * 0.30;
+      }
+
+      // Section 87A Rebate: Full rebate if taxable income <= 7,00,000
+      if (taxableIncome <= 700000) {
+        tax = 0;
+      }
+
+      return tax;
+    }
+
+    function calculateOldRegimeTax(taxableIncome) {
+      if (taxableIncome <= 250000) return 0;
+
+      let tax = 0;
+      let incomeLeft = taxableIncome - 250000;
+
+      // Slab: 2,50,001 - 5,00,000 (5%)
+      if (incomeLeft > 0) {
+        const taxableInSlab = Math.min(incomeLeft, 250000);
+        tax += taxableInSlab * 0.05;
+        incomeLeft -= taxableInSlab;
+      }
+      // Slab: 5,00,001 - 10,00,000 (20%)
+      if (incomeLeft > 0) {
+        const taxableInSlab = Math.min(incomeLeft, 500000);
+        tax += taxableInSlab * 0.20;
+        incomeLeft -= taxableInSlab;
+      }
+      // Slab: Above 10,00,000 (30%)
+      if (incomeLeft > 0) {
+        tax += incomeLeft * 0.30;
+      }
+
+      // Section 87A Rebate: Full rebate if taxable income <= 5,00,000
+      if (taxableIncome <= 500000) {
+        tax = 0;
+      }
+
+      return tax;
+    }
+
+    function formatINR(val) {
+      return "₹" + Math.round(val).toLocaleString("en-IN");
+    }
+
+    function recalculate() {
+      const gross = parseFloat(grossInput.value) || 0;
+      const other = parseFloat(otherInput.value) || 0;
+      const totalGross = gross + other;
+
+      // Deductions
+      const stdDeductionNew = 75000;
+      const stdDeductionOld = 50000;
+      const sec80c = Math.min(parseFloat(sec80cInput.value) || 0, 150000);
+      const sec80d = parseFloat(sec80dInput.value) || 0;
+      const hra = parseFloat(hraInput.value) || 0;
+      const sec80ccd = Math.min(parseFloat(sec80ccdInput.value) || 0, 50000);
+
+      const totalOldDeductions = stdDeductionOld + sec80c + sec80d + hra + sec80ccd;
+
+      // Taxable Incomes
+      const taxableNew = Math.max(0, totalGross - stdDeductionNew);
+      const taxableOld = Math.max(0, totalGross - totalOldDeductions);
+
+      // Base Taxes
+      const baseTaxNew = calculateNewRegimeTax(taxableNew);
+      const baseTaxOld = calculateOldRegimeTax(taxableOld);
+
+      // Cess (4%)
+      const cessNew = baseTaxNew * 0.04;
+      const cessOld = baseTaxOld * 0.04;
+
+      const totalTaxNew = baseTaxNew + cessNew;
+      const totalTaxOld = baseTaxOld + cessOld;
+
+      // Update UI
+      document.getElementById("new-tax").textContent = formatINR(totalTaxNew);
+      document.getElementById("new-taxable").textContent = formatINR(taxableNew);
+      document.getElementById("new-cess").textContent = formatINR(cessNew);
+
+      document.getElementById("old-tax").textContent = formatINR(totalTaxOld);
+      document.getElementById("old-taxable").textContent = formatINR(taxableOld);
+      document.getElementById("old-cess").textContent = formatINR(cessOld);
+
+      document.getElementById("table-gross-new").textContent = formatINR(totalGross);
+      document.getElementById("table-gross-old").textContent = formatINR(totalGross);
+      document.getElementById("table-ded-new").textContent = formatINR(stdDeductionNew);
+      document.getElementById("table-ded-old").textContent = formatINR(totalOldDeductions);
+      document.getElementById("table-final-new").textContent = formatINR(totalTaxNew);
+      document.getElementById("table-final-old").textContent = formatINR(totalTaxOld);
+
+      const recDiv = document.getElementById("recommendation");
+      const newBox = document.getElementById("new-box");
+      const oldBox = document.getElementById("old-box");
+      const newBadge = document.getElementById("new-badge");
+      const oldBadge = document.getElementById("old-badge");
+
+      if (totalTaxNew < totalTaxOld) {
+        const diff = totalTaxOld - totalTaxNew;
+        recDiv.innerHTML = `<strong>New Tax Regime</strong> is more beneficial for you. You save <strong>${formatINR(diff)}</strong>.`;
+        newBox.classList.add("winner");
+        oldBox.classList.remove("winner");
+        newBadge.style.display = "block";
+        oldBadge.style.display = "none";
+      } else if (totalTaxOld < totalTaxNew) {
+        const diff = totalTaxNew - totalTaxOld;
+        recDiv.innerHTML = `<strong>Old Tax Regime</strong> is more beneficial for you. You save <strong>${formatINR(diff)}</strong>.`;
+        oldBox.classList.add("winner");
+        newBox.classList.remove("winner");
+        oldBadge.style.display = "block";
+        newBadge.style.display = "none";
+      } else {
+        recDiv.innerHTML = `Both regimes result in the exact same tax liability of <strong>${formatINR(totalTaxNew)}</strong>.`;
+        newBox.classList.remove("winner");
+        oldBox.classList.remove("winner");
+        newBadge.style.display = "none";
+        oldBadge.style.display = "none";
+      }
+    }
+
+    [grossInput, otherInput, sec80cInput, sec80dInput, hraInput, sec80ccdInput].forEach(el => {
+      el.addEventListener("input", recalculate);
+    });
+
+    recalculate();
+  </script>
+</body>
+</html>
